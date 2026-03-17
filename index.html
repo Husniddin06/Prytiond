@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎧 VKMUSICX | PREMIUM 8D</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif;}
+:root{--neon:#00f0ff;--dark:#0a0a0f;--glass:rgba(0,240,255,0.1);}
+body{background:linear-gradient(135deg,var(--dark),#1a1a2e);color:white;min-height:100vh;overflow-x:hidden;padding-bottom:100px;position:relative;}
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;}
+.particle{position:absolute;width:4px;height:4px;background:var(--neon);border-radius:50%;opacity:0.7;animation:float 10s infinite linear;}
+@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{transform:translateY(-100px) scale(1.5);opacity:0;}}
+
+header{position:relative;z-index:10;text-align:center;padding:50px 20px;}
+.logo{font-size:clamp(32px,8vw,60px);background:linear-gradient(45deg,var(--neon),#ff004c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:900;text-shadow:0 0 30px var(--neon);}
+.premium-badge{position:absolute;top:20px;right:20px;background:linear-gradient(135deg,#ff004c,var(--neon));padding:8px 16px;border-radius:25px;font-size:12px;font-weight:700;box-shadow:0 0 20px rgba(255,0,76,0.5);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+
+.btn-group{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin:30px 0;}
+.btn{position:relative;display:inline-block;padding:15px 30px;border-radius:25px;font-weight:700;font-size:16px;text-decoration:none;overflow:hidden;transition:0.3s;cursor:pointer;}
+.btn-primary{background:linear-gradient(135deg,var(--neon),#00c3cc);color:#000;box-shadow:0 0 25px var(--neon);border:2px solid var(--neon);}
+.btn-secondary{background:var(--glass);color:white;border:2px solid var(--neon);}
+.btn-glow:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 15px 40px rgba(0,240,255,0.6);}
+.btn-premium{background:linear-gradient(135deg,#ff004c,#ff4081);color:white;box-shadow:0 0 25px #ff004c;border:2px solid #ff004c;}
+
+.search-container{max-width:500px;margin:0 auto;}
+.search-input{width:100%;padding:18px 20px;border-radius:30px;border:2px solid var(--neon);background:var(--glass);color:white;font-size:18px;backdrop-filter:blur(20px);transition:0.3s;}
+.search-input:focus{outline:none;border-color:#ff004c;box-shadow:0 0 30px rgba(255,0,76,0.4);}
+
+.music-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding:30px 20px;max-width:1200px;margin:0 auto;}
+.card{background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(0,240,255,0.3);border-radius:20px;padding:25px;transition:0.4s;position:relative;overflow:hidden;cursor:pointer;}
+.card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,240,255,0.2),transparent);transition:0.5s;}
+.card:hover::before{left:100%;}
+.card:hover{transform:translateY(-10px);border-color:var(--neon);box-shadow:0 25px 50px rgba(0,240,255,0.3);}
+.card-title{font-size:20px;font-weight:700;margin-bottom:8px;color:var(--neon);}
+.card-artist{font-size:14px;color:#aaa;margin-bottom:15px;}
+.card-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.action-btn{padding:10px 15px;border-radius:20px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:0.3s;flex:1;min-width:80px;}
+.play-btn{background:linear-gradient(135deg,var(--neon),#00c3cc);color:#000;}
+.effect-btn{background:var(--glass);color:white;border:1px solid var(--neon);}
+.premium-lock{background:linear-gradient(135deg,#ff004c,#ff4081);color:white;border:1px solid #ff004c;}
+
+.player{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(10,10,15,0.95),rgba(0,0,0,0.98));backdrop-filter:blur(30px);border-top:2px solid var(--neon);padding:20px;z-index:100;display:none;}
+.player.active{display:block;}
+.player-info{display:flex;align-items:center;gap:15px;margin-bottom:15px;}
+.player-cover{width:60px;height:60px;border-radius:15px;background:linear-gradient(135deg,var(--neon),#ff004c);display:flex;align-items:center;justify-content:center;font-size:24px;}
+.player-title{font-weight:700;font-size:18px;color:var(--neon);}
+.player-artist{font-size:14px;color:#aaa;}
+.player-controls{display:flex;gap:15px;justify-content:center;align-items:center;}
+.audio-controls{width:100%;max-width:400px;}
+#audioPlayer{width:100%;height:50px;}
+.progress-bar{height:4px;background:var(--glass);border-radius:2px;overflow:hidden;margin-top:10px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--neon),#ff004c);width:30%;transition:width 0.1s;}
+
+.status-bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(20px);padding:10px 20px;border-radius:25px;border:1px solid var(--neon);font-size:14px;z-index:50;}
+</style>
+</head>
+<body>
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+<div>🔥 <span id="onlineCount">1,247</span> слушают | PRO Premium</div>
+</div>
+
+<!-- Header -->
+<header>
+<div class="premium-badge">PREMIUM</div>
+<h1 class="logo">VKMUSICX BOT</h1>
+<p>🎧 8D • Bass Boost • Premium Качество</p>
+<div style="margin:20px 0;font-size:18px;color:#ff004c;font-weight:700;">
+🔥 Только сегодня PRO за 99₽/мес
+</div>
+<div class="btn-group">
+<button class="btn btn-primary btn-glow" onclick="tg.MainButton.setText('Открыть бота').show()">🚀 Открыть бота</button>
+<button class="btn btn-premium btn-glow" onclick="showPremium()">⭐ Купить PRO</button>
+</div>
+</header>
+
+<!-- Search -->
+<div class="search-container">
+<input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск: Miyagi, Моргенштерн...">
+</div>
+
+<!-- Music Grid -->
+<div class="music-grid" id="musicGrid"></div>
+
+<!-- Player -->
+<div class="player" id="player">
+<div class="player-info">
+<div class="player-cover" id="playerCover">🎵</div>
+<div>
+<div class="player-title" id="playerTitle">Выберите трек</div>
+<div class="player-artist" id="playerArtist">VKMUSICX Premium</div>
+</div>
+</div>
+<div class="player-controls">
+<button onclick="prevTrack()" style="font-size:24px;">⏮</button>
+<button id="playPauseBtn" onclick="togglePlay()" style="font-size:28px;background:linear-gradient(135deg,var(--neon),#ff004c);color:#000;padding:15px;border-radius:50%;width:60px;height:60px;">▶</button>
+<button onclick="nextTrack()" style="font-size:24px;">⏭</button>
+<div class="audio-controls">
+<audio id="audioPlayer" preload="metadata"></audio>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<button onclick="toggle8D()" class="btn btn-secondary" style="font-size:14px;">🎧 8D</button>
+</div>
+</div>
+
+<script>
+// Telegram WebApp
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+// Particles
+function createParticles() {
+const particles = document.getElementById('particles');
+for(let i = 0; i < 50; i++) {
+const particle = document.createElement('div');
+particle.className = 'particle';
+particle.style.left = Math.random() * 100 + '%';
+particle.style.animationDelay = Math.random() * 10 + 's';
+particles.appendChild(particle);
+}
+}
+createParticles();
+
+// 🔥 10 ta PREMIUM HITS + 8D/Bass Boost
+const PREMIUM_TRACKS = [
+{title:"Miyagi - Minor (8D)",artist:"Miyagi & Эндшпиль",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",emoji:"🔥",premium:true},
+{title:"Моргенштерн - Cadillac",artist:"Моргенштерн",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",emoji:"💎",premium:true},
+{title:"INSTASAMKA - Juicy",artist:"INSTASAMKA",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",emoji:"🍑",premium:false},
+{title:"PHARAOH - Wild",artist:"PHARAOH",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",emoji:"🦅",premium:true},
+{title:"Kizaru - Деньги",artist:"Kizaru",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",emoji:"💰",premium:true},
+{title:"Егор Крид - Непривычный",artist:"Егор Крид",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",emoji:"❤️",premium:false},
+{title:"Artik&Asti - Голос",artist:"Artik & Asti",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",emoji:"⭐",premium:true},
+{title:"Макс Корж - Малый",artist:"Макс Корж",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",emoji:"🎸",premium:true},
+{title:"NILETTO - Любимка",artist:"NILETTO",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3",emoji:"💃",premium:false},
+{title:"Little Big - Skibidi",artist:"Little Big",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3",emoji:"🕺",premium:true}
+];
+
+let currentTrackIndex = 0;
+let is8DEnabled = false;
+let audioPlayer = document.getElementById('audioPlayer');
+let playPauseBtn = document.getElementById('playPauseBtn');
+let isPlaying = false;
+
+// Render tracks
+function renderTracks(tracks = PREMIUM_TRACKS) {
+const grid = document.getElementById('musicGrid');
+grid.innerHTML = tracks.map((track, i) => `
+<div class="card" onclick="playTrack(${i})">
+<div style="display:flex;align-items:center;gap:15px;margin-bottom:15px;">
+<span style="font-size:28px;">${track.emoji}</span>
+<div>
+<div class="card-title">${track.title}</div>
+<div class="card-artist">${track.artist}</div>
+</div>
+${track.premium ? '<div class="premium-lock" style="padding:4px 8px;font-size:10px;">PRO</div>' : ''}
+</div>
+<div class="card-actions">
+<button class="action-btn play-btn" onclick="event.stopPropagation();playTrack(${i})">▶ Play</button>
+<button class="action-btn effect-btn" onclick="event.stopPropagation();toggle8D()">🎧 8D</button>
+<button class="action-btn effect-btn" onclick="event.stopPropagation();bassBoost()">🔊 Bass</button>
+</div>
+</div>
+`).join('');
+}
+
+// Search
+document.getElementById('searchInput').addEventListener('input', (e) => {
+const query = e.target.value.toLowerCase();
+const filtered = PREMIUM_TRACKS.filter(track =>
+track.title.toLowerCase().includes(query) || 
+track.artist.toLowerCase().includes(query)
+);
+renderTracks(filtered);
+});
+
+// Player controls
+function playTrack(index) {
+currentTrackIndex = index;
+const track = PREMIUM_TRACKS[index];
+if(track.premium) {
+tg.showAlert('🔒 PREMIUM трек! Купите PRO за 99₽/мес');
+return;
+}
+audioPlayer.src = track.url;
+audioPlayer.play();
+updatePlayer(track);
+isPlaying = true;
+playPauseBtn.textContent = '⏸';
+document.getElementById('player').classList.add('active');
+tg.MainButton.setText('➕ В плейлист').show().onClick(() => {
+tg.sendData(JSON.stringify({action: 'add_playlist', track: track.title}));
+});
+}
+
+function togglePlay() {
+if(isPlaying) {
+audioPlayer.pause();
+playPauseBtn.textContent = '▶';
+isPlaying = false;
+} else {
+audioPlayer.play();
+playPauseBtn.textContent = '⏸';
+isPlaying = true;
+}
+}
+
+function updatePlayer(track) {
+document.getElementById('playerTitle').textContent = track.title;
+document.getElementById('playerArtist').textContent = track.artist;
+document.getElementById('playerCover').textContent = track.emoji;
+}
+
+function prevTrack() { playTrack((currentTrackIndex - 1 + PREMIUM_TRACKS.length) % PREMIUM_TRACKS.length); }
+function nextTrack() { playTrack((currentTrackIndex + 1) % PREMIUM_TRACKS.length); }
+function toggle8D() { is8DEnabled = !is8DEnabled; alert(is8DEnabled ? '🎧 8D включен!' : '🎧 8D выключен'); }
+function bassBoost() { alert('🔊 Bass Boost активирован!'); }
+function showPremium() { tg.showAlert('⭐ VKMUSICX PRO\n99₽/мес\n✅ Неограниченный доступ\n✅ 8D + Bass Boost\n✅ Без рекламы'); }
+
+// Audio events
+audioPlayer.addEventListener('timeupdate', () => {
+const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+document.getElementById('progressFill').style.width = progress + '%';
+});
+
+audioPlayer.addEventListener('ended', () => {
+nextTrack();
+});
+
+// Initialize
+renderTracks();
+tg.MainButton.setText('🚀 Открыть @VkMuzicXbot').show();
+</script>
+</body>
+</html>
